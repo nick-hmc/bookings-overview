@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <title>Machines reserveren — Fablab</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --text: #1b2430;
+      --muted: #5b6b7d;
+      --card: #ffffff;
+      --shadow: 0 6px 24px rgba(20, 40, 70, .10);
+      --shadow-hover: 0 12px 36px rgba(20, 40, 70, .18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(1200px 600px at 85% -10%, #ffe7f0 0%, transparent 60%),
+        radial-gradient(1000px 500px at 0% 0%, #e3f0ff 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(24px, 5vw, 64px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: clamp(28px, 5vh, 56px);
+      max-width: 800px;
+    }
+
+    header h1 {
+      font-size: clamp(28px, 4.5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: clamp(15px, 1.8vw, 22px);
+      margin-top: .6em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: clamp(18px, 2.5vw, 32px);
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border-radius: 20px;
+      padding: clamp(28px, 3vw, 44px) clamp(20px, 2vw, 28px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(20, 40, 70, .06);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+      outline: none;
+    }
+
+    .icon {
+      width: clamp(72px, 8vw, 104px);
+      height: clamp(72px, 8vw, 104px);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: clamp(16px, 2vh, 26px);
+    }
+
+    .icon svg {
+      width: 58%;
+      height: 58%;
+    }
+
+    .card h2 {
+      font-size: clamp(19px, 2vw, 26px);
+      font-weight: 650;
+    }
+
+    .card .cta {
+      margin-top: clamp(12px, 1.6vh, 20px);
+      font-size: clamp(13px, 1.3vw, 16px);
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: .4em;
+    }
+
+    .card .cta svg {
+      width: 1em;
+      height: 1em;
+    }
+
+    .disabled {
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    footer {
+      margin-top: clamp(36px, 6vh, 72px);
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    #geo-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    #geo-block {
+      display: none;
+      text-align: center;
+      max-width: 480px;
+      margin-top: clamp(60px, 15vh, 140px);
+    }
+
+    #geo-block h1 {
+      font-size: clamp(24px, 3.5vw, 36px);
+      font-weight: 700;
+      letter-spacing: -.5px;
+    }
+
+    #geo-block p {
+      color: var(--muted);
+      font-size: clamp(15px, 1.6vw, 18px);
+      margin-top: .8em;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="geo-block">
+    <h1>Niet beschikbaar in jouw regio</h1>
+    <p>Deze pagina is alleen toegankelijk voor bezoekers uit Nederland.</p>
+  </div>
+
+  <div id="geo-app">
+    <header>
+      <h1>Welke machine wil je reserveren?</h1>
+      <p>Kies hieronder een categorie. Je komt direct op de reserveringspagina waar je een vrij tijdslot kunt boeken.
+      </p>
+    </header>
+
+    <div class="grid" id="grid"></div>
+
+    <footer>HMC-lab · reserveren via Microsoft Bookings</footer>
+  </div>
+
+  <script>
+    // ── Vul hier per categorie de publieke Bookings-link in (Delen-knop) ──
+    const PAGES = [
+      {
+        name: "3D-printers",
+        color: "#1f6feb",
+        url: "https://outlook.office.com/book/Lab3Dprinters@hmcollege.nl/?ismsaljsauthenabled",
+        icon: `<rect x="8" y="8" width="11" height="9" rx="1.5"/><path d="M13 17 L13 23" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M14 40 H34" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M19 40 C17 33 15 29 21 25 C27 21 30 27 26 33 C24 37 25 39 23 40" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`
+      },
+      {
+        name: "Textielmachines",
+        color: "#d9482b",
+        url: "https://outlook.office.com/book/BorduurmachinereserveringenRtd@hmcollege.nl/?ismsaljsauthenabled",
+        icon: `<path d="M12 40 V14 a3 3 0 0 1 3-3 h2 a3 3 0 0 1 3 3 v26z"/><path d="M21 40 V20 a3 3 0 0 1 3-3 h1 a3 3 0 0 1 3 3 v20z"/><rect x="30" y="9" width="10" height="9" rx="2"/><rect x="32.5" y="22" width="5" height="18" rx="1.5"/>`
+      },
+      {
+        name: "Overige machines",
+        color: "#1f9d55",
+        url: "https://outlook.office.com/book/Laboverigemachines@hmcollege.nl/?ismsaljsauthenabled",
+        icon: `<rect x="9" y="6" width="30" height="36" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="15" cy="12" r="1.6"/><circle cx="20.5" cy="12" r="1.6"/><circle cx="26" cy="12" r="1.6"/><circle cx="31.5" cy="12" r="1.6"/><rect x="13" y="18" width="22" height="16" rx="2"/><rect x="16" y="37" width="16" height="3" rx="1.5"/>`
+      },
+      {
+        name: "Lasersnijders",
+        color: "#f2a30f",
+        url: "https://outlook.office.com/book/Lablasersnijderreserveringenrtd@hmcollege.nl/?ismsaljsauthenabled",
+        icon: `<path d="M14 16 L34 16 L26 32 H22 Z"/><rect x="19" y="34" width="10" height="3" rx="1.5"/><path d="M17 14 Q14 10 17 7 Q20 4 17 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 14 Q21 10 24 7 Q27 4 24 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M31 14 Q28 10 31 7 Q34 4 31 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      },
+    ];
+
+    const grid = document.getElementById("grid");
+    for (const p of PAGES) {
+      const hasUrl = p.url && p.url.trim().length > 0;
+      const a = document.createElement("a");
+      a.className = "card" + (hasUrl ? "" : " disabled");
+      a.href = hasUrl ? p.url : "#";
+      if (hasUrl) { a.target = "_blank"; a.rel = "noopener"; }
+      a.innerHTML = `
+    <div class="icon" style="background:${p.color}">
+      <svg viewBox="0 0 48 48" fill="#fff">${p.icon}</svg>
+    </div>
+    <h2>${p.name}</h2>
+    <span class="cta">
+      ${hasUrl ? "Reserveren" : "Link nog invullen"}
+      ${hasUrl ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>` : ""}
+    </span>`;
+      grid.appendChild(a);
+    }
+
+    // ── Best-effort landcheck: verbergt de pagina alleen als bevestigd is dat
+    // de bezoeker NIET uit NL komt. De pagina staat dus standaard aan, zodat
+    // een mislukte/hangende check (bv. file://, geen netwerk) niemand blokkeert.
+    // Let op: dit is geen beveiliging — met een VPN of uitgeschakelde
+    // JavaScript is dit te omzeilen.
+    (function geoGate() {
+      const app = document.getElementById("geo-app");
+      const blocked = document.getElementById("geo-block");
+      fetch("https://get.geojs.io/v1/ip/country.json", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && data.country && data.country !== "NL") {
+            app.style.display = "none";
+            blocked.style.display = "block";
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+
+</html>
